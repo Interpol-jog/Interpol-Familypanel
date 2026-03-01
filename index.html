@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>INTERPOL Panel</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-950 text-white font-sans">
+
+<!-- LOGIN -->
+<div id="loginScreen" class="flex items-center justify-center h-screen">
+    <div class="bg-gray-900 p-10 rounded-xl text-center">
+        <h1 class="text-2xl text-blue-500 mb-4">INTERPOL Login</h1>
+        <input id="keyword" type="password" placeholder="Keyword"
+            class="p-2 rounded text-black mb-4 w-full">
+        <button onclick="login()" class="bg-blue-600 px-4 py-2 rounded w-full">
+            Login
+        </button>
+    </div>
+</div>
+
+<!-- PANEL -->
+<div id="panel" class="hidden p-10">
+
+<h1 class="text-4xl text-blue-500 mb-8">INTERPOL Dashboard</h1>
+
+<!-- CREDITS -->
+<div class="bg-gray-800 p-6 rounded-xl mb-6">
+    <h2 class="text-xl mb-2">Fam Credits</h2>
+    <p id="credits" class="text-3xl text-blue-400">100000</p>
+</div>
+
+<!-- AUSZAHLUNG ERSTELLEN -->
+<div class="bg-gray-800 p-6 rounded-xl mb-6">
+    <h2 class="text-xl mb-4">Auszahlung erstellen</h2>
+    <input id="payoutUser" placeholder="Empfänger"
+        class="p-2 text-black rounded mr-2">
+    <input id="payoutAmount" type="number" placeholder="Betrag"
+        class="p-2 text-black rounded mr-2">
+    <button onclick="createPayout()" 
+        class="bg-blue-600 px-4 py-2 rounded">
+        Erstellen
+    </button>
+</div>
+
+<!-- EVENTS -->
+<div class="bg-gray-800 p-6 rounded-xl mb-6">
+    <h2 class="text-xl mb-4">Event erstellen</h2>
+    <input id="eventName" placeholder="Event Name"
+        class="p-2 text-black rounded mr-2">
+    <button onclick="createEvent()" 
+        class="bg-blue-600 px-4 py-2 rounded">
+        Event hinzufügen
+    </button>
+</div>
+
+<!-- LOGS -->
+<div class="bg-gray-800 p-6 rounded-xl">
+    <h2 class="text-xl mb-4">Logs</h2>
+    <ul id="logList" class="space-y-2"></ul>
+</div>
+
+</div>
+
+<script>
+
+const SECRET = "INTERPOL2026";
+
+function login() {
+    const input = document.getElementById("keyword").value;
+    if(input === SECRET) {
+        document.getElementById("loginScreen").style.display = "none";
+        document.getElementById("panel").style.display = "block";
+        loadData();
+    } else {
+        alert("Falsches Keyword");
+    }
+}
+
+function createPayout() {
+    let user = document.getElementById("payoutUser").value;
+    let amount = parseInt(document.getElementById("payoutAmount").value);
+    let credits = parseInt(localStorage.getItem("credits")) || 100000;
+
+    if(amount > credits) {
+        alert("Nicht genug Credits!");
+        return;
+    }
+
+    credits -= amount;
+    localStorage.setItem("credits", credits);
+    addLog(user + " erhielt " + amount + "$");
+    loadData();
+}
+
+function createEvent() {
+    let event = document.getElementById("eventName").value;
+    addLog("Event erstellt: " + event);
+}
+
+function addLog(text) {
+    let logs = JSON.parse(localStorage.getItem("logs")) || [];
+    logs.unshift(text);
+    localStorage.setItem("logs", JSON.stringify(logs));
+}
+
+function loadData() {
+    let credits = localStorage.getItem("credits") || 100000;
+    document.getElementById("credits").innerText = credits;
+
+    let logs = JSON.parse(localStorage.getItem("logs")) || [];
+    let list = document.getElementById("logList");
+    list.innerHTML = "";
+    logs.forEach(log => {
+        let li = document.createElement("li");
+        li.innerText = log;
+        list.appendChild(li);
+    });
+}
+
+</script>
+
+</body>
+</html>
